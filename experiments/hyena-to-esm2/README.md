@@ -36,6 +36,7 @@ Chance for top-1 is about 0.2%. What the numbers say:
 - `fit_adapter.py` - the gene-level test, with baselines and controls
 - `fit_codon_adapter.py` - the same test, one codon at a time
 - `fit_learning_curve.py` - the gene-level test with more and more training genes
+- `fit_mlp_adapter.py` - the gene-level test with a small neural network added on top of ridge
 - `run_embed.sbatch`, `run_embed_esm2.sbatch` - Slurm jobs for the two embedding steps
 - `inspect_embeddings.py` - a quick look at the saved embeddings
 - `evidence/` - the logs and result files behind the report:
@@ -91,6 +92,14 @@ Run these from this folder.
    (change with `--sizes`) over 5 splits, and saves `learning_curve.png` as well as the tables.
    ```
    python fit_learning_curve.py --hyena <embeddings.pt> --esm <esm2_embeddings.pt> \
+       --manifest data2000/genes_manifest.tsv --cds data2000/genes_cds.fasta --protein data2000/genes_protein.fasta
+   ```
+
+7. **Run the neural-network test (optional).** Same inputs and the same splits as step 4. Ridge makes the
+   base prediction and a small network learns a correction on top (it can learn nothing, which gives plain
+   ridge). Takes about 10 to 15 minutes on a CPU node.
+   ```
+   python fit_mlp_adapter.py --hyena <embeddings.pt> --esm <esm2_embeddings.pt> \
        --manifest data2000/genes_manifest.tsv --cds data2000/genes_cds.fasta --protein data2000/genes_protein.fasta
    ```
 
