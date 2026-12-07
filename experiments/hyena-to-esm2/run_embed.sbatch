@@ -41,6 +41,6 @@ echo "Started: $(date)"
 nvidia-smi
 pip freeze > "logs/pip_freeze_${SLURM_JOB_ID}.txt"
 
-python embed_hyena.py "${FASTA:-data/hg38_regions.fasta}"
+python embed_hyena.py "${FASTA:-data/hg38_regions.fasta}" ${EXTRA_ARGS:-}
 
 echo "Finished: $(date)"

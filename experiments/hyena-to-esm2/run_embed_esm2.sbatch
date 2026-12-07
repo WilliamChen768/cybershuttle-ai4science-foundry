@@ -41,6 +41,6 @@ echo "Started: $(date)"
 nvidia-smi
 pip freeze > "logs/pip_freeze_${SLURM_JOB_ID}.txt"
 
-python embed_esm2.py "${FASTA:-data/genes_protein.fasta}"
+python embed_esm2.py "${FASTA:-data/genes_protein.fasta}" --model "${ESM_MODEL:-facebook/esm2_t6_8M_UR50D}" ${EXTRA_ARGS:-}
 
 echo "Finished: $(date)"

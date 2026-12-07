@@ -79,12 +79,14 @@ def main():
     print("transformers:", transformers.__version__)
     print("Device:", device, torch.cuda.get_device_name(0) if device == "cuda" else "")
     print("Model:", MODEL)
-    print("Model revision (commit SHA):", REVISION)
+    print("Model revision requested:", REVISION)
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(
         MODEL, revision=REVISION, trust_remote_code=True
     ).to(device).eval()
+    resolved = getattr(model.config, "_commit_hash", None) or REVISION
+    print("Model revision (commit SHA):", resolved)
 
     recs = read_fasta(args.fasta)
     if not recs:
@@ -141,7 +143,6 @@ def main():
     print(f"Smallest distance between two different sequences: {min_dist:.6f}")
     if len(names) <= 12:
         print(torch.round(cos * 1000) / 1000)
-
     results = {
         "lm_head reproduces logits from hidden_states[-1]": head_ok,
         "repeat run gives the same embedding": repeat_ok,
@@ -158,7 +159,7 @@ def main():
     with open(os.path.join(OUT_DIR, "embeddings_meta.json"), "w") as f:
         json.dump(
             {
-                "model": MODEL, "revision": REVISION, "fasta": os.path.abspath(args.fasta),
+                "model": MODEL, "revision": resolved, "fasta": os.path.abspath(args.fasta),
                 "n_sequences": len(names), "d_model": d_model, "lengths": lengths,
                 "n_hidden_states": checks[0]["n_hidden_states"],
                 "lm_head_maxdiff_max": max(diffs) if diffs else None,
