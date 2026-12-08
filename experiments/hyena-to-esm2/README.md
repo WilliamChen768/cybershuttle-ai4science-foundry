@@ -23,6 +23,9 @@ Chance for top-1 is about 0.2%. What the numbers say:
 - HyenaDNA's vector predicts ESM-2's vector far above chance, so the two models are aligned.
 - HyenaDNA alone is not better than counting codons. Added to codon counts, it improves R² by
   +0.078 in 5 of 5 splits (sd 0.007), and the gain grows with more training genes (`evidence/learning_curve/`).
+- The +0.078 depends on the adapter. A small neural network (`fit_mlp_adapter.py`, `evidence/mlp/`) found nothing
+  to add for HyenaDNA, but it raised the codon baseline from R² 0.370 to 0.436, so against that nonlinear baseline
+  HyenaDNA's gain is only +0.012 ± 0.035 (positive in 2 of 5 splits).
 - A bigger HyenaDNA (medium-160k) changes R² by about 0.01. A bigger ESM-2 (150M) is a harder target for
   every input, including the codon baseline, and HyenaDNA's gain over codons is still positive
   (+0.063 to +0.066). See `evidence/bigger_models/`.
@@ -134,8 +137,10 @@ features paired with shuffled HyenaDNA vectors.
 
 ## Known limitations
 - One species (human), one annotation (GENCODE v46), 2000 genes. The per-codon test used 500 genes and 3 splits.
-- Only a linear (ridge) adapter was tried. HyenaDNA's gene vector is an average over the gene, so a
-  nonlinear adapter or per-position methods might do better.
+- The main adapter is linear (ridge). A small neural network was tried once with a small grid of settings
+  (dropout, weight decay). It helped the codon baseline but not HyenaDNA, so the size of HyenaDNA's gain over
+  codons depends on the adapter. HyenaDNA's gene vector is an average over the gene, so per-position methods
+  or a better-tuned network might still find more.
 - No downstream biological task was tested, so the results show alignment, not usefulness.
 - The ± values are the spread over 5 random splits. The splits overlap, so this is not a formal confidence interval.
 - Each bigger model was run once. The medium HyenaDNA and ESM-2 150M revisions are recorded, not pinned in code.
@@ -145,7 +150,8 @@ features paired with shuffled HyenaDNA vectors.
 Good next steps, roughly in order of value:
 1. Test a downstream task (for example, predicting a protein property or gene function from the HyenaDNA
    vector, with and without the codon baseline).
-2. Try a small neural-network adapter in place of ridge regression and compare it with the same splits.
+2. Tune the neural-network adapter (`fit_mlp_adapter.py` is a starting point) or try per-position vectors, and
+   compare with the same splits.
 3. Compare HyenaDNA layers instead of only the final one.
 4. Run more genes or a second species, and pin the bigger models' revisions in `config.py`.
 
